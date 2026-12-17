@@ -1,266 +1,457 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PistolaM3U</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            --neon-color: #39ff14; /* Verde neon vibrante para o botão */
-            --neon-shadow: rgba(57, 255, 20, 0.4);
-            --neon-purple: #bc13fe; /* Roxo neon vibrante para o título e detalhes */
-            --neon-purple-shadow: rgba(188, 19, 254, 0.4);
-            --bg-dark: #0f172a;
-            --card-dark: #1e293b;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ComM3U — Gerador de Link M3U</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-dark);
-            color: #e2e8f0;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            margin: 0;
-            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%);
-        }
+:root{
+  --bg:#050507;
+  --card:#121217;
+  --field:#0c0c10;
+  --border:#26262f;
+  --text:#ececf2;
+  --muted:#8f8f9d;
+  --cyan:#22d3ee;
+  --purple:#a855f7;
+  --neon:#00ff9d;
+  --danger:#ff5470;
+}
 
-        .neon-text {
-            color: #ffffff; /* Núcleo branco com brilho roxo */
-            text-shadow: 
-                0 0 5px var(--neon-purple-shadow), 
-                0 0 10px var(--neon-purple-shadow), 
-                0 0 20px var(--neon-purple), 
-                0 0 40px var(--neon-purple);
-        }
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  display:flex;
+  min-height:100vh;
+  padding:20px 14px 40px;
+}
+/* brilho suave no fundo */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 300px at 50% 0%,rgba(34,211,238,.07),transparent 70%),
+    radial-gradient(600px 300px at 50% 100%,rgba(168,85,247,.06),transparent 70%);
+}
 
-        .btn-neon {
-            position: relative;
-            display: inline-block;
-            padding: 12px 24px;
-            color: var(--neon-color);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-weight: 800;
-            text-decoration: none;
-            overflow: hidden;
-            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 2px solid var(--neon-color);
-            border-radius: 8px;
-            background: rgba(57, 255, 20, 0.05); /* Fundo levemente esverdeado */
-            box-shadow: 
-                0 0 10px var(--neon-shadow), 
-                inset 0 0 15px var(--neon-shadow);
-            cursor: pointer;
-        }
+.app{width:100%;max-width:420px;margin:auto;position:relative;z-index:1}
 
-        .btn-neon:hover {
-            background: var(--neon-color);
-            color: #000000; /* Texto preto para contraste máximo */
-            border-color: #ffffff;
-            box-shadow: 
-                0 0 10px var(--neon-color), 
-                0 0 20px var(--neon-color), 
-                0 0 40px var(--neon-color), 
-                0 0 80px var(--neon-color);
-        }
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:26px 24px 24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
 
-        .btn-neon:active {
-            transform: scale(0.95);
-            box-shadow: 
-                0 0 5px var(--neon-color), 
-                0 0 10px var(--neon-color);
-        }
+/* ===== botões discretos do topo ===== */
+.topbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px}
+.ghost{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:8px 14px;border-radius:10px;font-size:.85rem;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:6px;
+}
+.ghost:hover{color:var(--text);border-color:#3a3a46;background:rgba(255,255,255,.03)}
 
-        .input-dark {
-            background-color: rgba(15, 23, 42, 0.6);
-            border: 1px solid #334155;
-            color: #f8fafc;
-            transition: all 0.3s ease;
-        }
+/* ===== logo ===== */
+.logo{
+  font-size:2.6rem;font-weight:800;text-align:center;letter-spacing:-1px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(34,211,238,.25));
+}
+.subtitle{text-align:center;color:var(--muted);font-size:.9rem;margin:6px 0 22px}
 
-        .input-dark:focus {
-            outline: none;
-            border-color: var(--neon-purple);
-            box-shadow: 0 0 12px var(--neon-purple-shadow);
-        }
+/* ===== servidor atual ===== */
+.server-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:10px 12px;margin-bottom:20px;font-size:.8rem;
+}
+.server-box .tag{color:var(--muted);white-space:nowrap}
+.server-box .url{
+  flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--cyan);font-family:ui-monospace,monospace;
+}
+.server-box button{
+  background:none;border:none;color:var(--muted);font-size:.75rem;
+  cursor:pointer;text-decoration:underline;white-space:nowrap;
+}
+.server-box button:hover{color:var(--text)}
 
-        .result-box {
-            font-family: 'JetBrains Mono', monospace;
-            word-break: break-all;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid #334155;
-            border-left: 4px solid var(--neon-purple);
-        }
+/* ===== campos ===== */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:7px}
+.input-wrap{position:relative}
+input{
+  width:100%;background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:13px 14px;color:var(--text);
+  font-size:.95rem;outline:none;transition:.2s;
+}
+input::placeholder{color:#5a5a66}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+input.error{border-color:var(--danger);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#password{padding-right:44px}
+.eye{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;
+}
 
-        /* Animação suave para exibir o resultado */
-        .fade-in {
-            animation: fadeIn 0.4s ease-in-out forwards;
-        }
+/* ===== botão GERAR verde neon ===== */
+.btn-neon{
+  width:100%;padding:15px;border:none;border-radius:14px;
+  background:var(--neon);color:#02150c;font-size:1.05rem;font-weight:700;
+  cursor:pointer;transition:.25s;margin-top:4px;
+  box-shadow:0 0 20px rgba(0,255,157,.35),0 4px 24px rgba(0,0,0,.4);
+}
+.btn-neon:hover{background:#4dffb8;box-shadow:0 0 32px rgba(0,255,157,.55)}
+.btn-neon:active{transform:scale(.98)}
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+/* ===== resultado ===== */
+.result{margin-top:18px;display:none;animation:fadeUp .35s ease}
+.result.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.result label{font-size:.85rem;font-weight:600;display:block;margin-bottom:7px}
+.link-box{
+  background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.link-text{
+  font-family:ui-monospace,monospace;font-size:.78rem;color:var(--neon);
+  word-break:break-all;line-height:1.5;max-height:110px;overflow-y:auto;
+  text-decoration:none;
+}
+.link-text:hover{text-decoration:underline}
+.btn-copy{
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);
+  color:var(--cyan);padding:9px;border-radius:10px;cursor:pointer;
+  font-size:.85rem;font-weight:600;transition:.2s;
+}
+.btn-copy:hover{background:rgba(34,211,238,.2)}
+
+/* ===== apoio ===== */
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0 18px}
+.support-title{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.btc{
+  width:100%;background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:11px;color:#b18cff;cursor:pointer;
+  font-family:ui-monospace,monospace;font-size:.75rem;
+  word-break:break-all;transition:.2s;
+}
+.btc:hover{border-color:#7c5cff;box-shadow:0 0 16px rgba(124,92,255,.2)}
+
+/* ===== modais ===== */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(4px);display:none;
+  align-items:center;justify-content:center;padding:16px;z-index:50;
+}
+.modal.open{display:flex}
+.modal-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;width:100%;max-width:400px;padding:22px;
+  animation:pop .25s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-head h2{font-size:1.05rem}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.modal-close:hover{color:var(--text)}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.btn-small{
+  background:var(--cyan);border:none;color:#04222a;font-weight:700;
+  padding:0 18px;border-radius:12px;cursor:pointer;font-size:.85rem;
+}
+.btn-small:hover{filter:brightness(1.1)}
+
+.server-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.server-item{
+  display:flex;align-items:center;gap:10px;background:var(--field);
+  border:1px solid var(--border);border-radius:12px;padding:11px 12px;
+  cursor:pointer;transition:.2s;font-size:.8rem;
+}
+.server-item:hover{border-color:var(--cyan)}
+.server-item.active{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,157,.15)}
+.server-item .dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0}
+.server-item.active .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+.server-item .s-url{flex:1;font-family:ui-monospace,monospace;word-break:break-all}
+.server-item.active .s-url{color:var(--neon)}
+.server-item .del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
+.server-item .del:hover{color:var(--danger)}
+
+/* ===== toast ===== */
+#toast{
+  position:fixed;bottom:26px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:#1c1c24;border:1px solid var(--border);color:var(--text);
+  padding:11px 20px;border-radius:12px;font-size:.85rem;
+  opacity:0;transition:.3s;z-index:99;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(0,255,157,.4)}
+#toast.err{border-color:rgba(255,84,112,.4)}
+
+@media(max-width:380px){
+  .logo{font-size:2.1rem}
+  .card{padding:22px 18px 20px}
+}
+</style>
 </head>
-<body class="antialiased">
+<body>
 
-    <!-- Container Central -->
-    <main class="flex-grow flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700 p-6 sm:p-8">
-            
-            <!-- Título -->
-            <div class="text-center mb-8">
-                <h1 class="text-4xl font-extrabold tracking-wider neon-text mb-2">PistolaM3U</h1>
-                <p class="text-gray-400 text-sm">Gerador de Links Premium</p>
-            </div>
+<div class="app">
+  <main class="card">
 
-            <!-- Formulário -->
-            <div class="space-y-5">
-                <div>
-                    <label for="username" class="block text-sm font-medium text-gray-300 mb-1">Usuário</label>
-                    <input type="text" id="username" placeholder="Digite seu usuário" 
-                           class="w-full px-4 py-3 rounded-lg input-dark focus:ring-0">
-                </div>
+    <header class="topbar">
+      <button class="ghost" id="btnAdd">🔗 Adicionar</button>
+      <button class="ghost" id="btnSaved">💾 Salvo</button>
+    </header>
 
-                <div>
-                    <label for="password" class="block text-sm font-medium text-gray-300 mb-1">Senha</label>
-                    <input type="password" id="password" placeholder="Digite sua senha" 
-                           class="w-full px-4 py-3 rounded-lg input-dark focus:ring-0">
-                </div>
+    <h1 class="logo">ComM3U</h1>
+    <p class="subtitle">Gerador de link M3U</p>
 
-                <div class="pt-4 flex justify-center">
-                    <button id="generateBtn" class="btn-neon w-full sm:w-auto">
-                        <span class="flex items-center justify-center gap-2">
-                            <span>♻️</span> Gerar
-                        </span>
-                    </button>
-                </div>
-            </div>
+    <div class="server-box">
+      <span class="tag">🖥️ Servidor:</span>
+      <span class="url" id="currentServer"></span>
+      <button id="btnChange" type="button">Alterar</button>
+    </div>
 
-            <!-- Área do Link Gerado (Oculta por padrão) -->
-            <div id="resultContainer" class="hidden mt-8">
-                <div class="flex items-center justify-between mb-2">
-                    <label class="block text-sm font-medium text-gray-300">🔗 Link Gerado:</label>
-                </div>
-                
-                <div class="result-box rounded-lg p-4 text-sm text-gray-200 mb-4 relative group">
-                    <div id="generatedLink" class="pr-8">Nenhum link gerado ainda.</div>
-                </div>
+    <div class="field">
+      <label for="username">Usuário</label>
+      <div class="input-wrap">
+        <input type="text" id="username" placeholder="Digite seu usuário" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
 
-                <button id="copyBtn" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center gap-2 border border-gray-600">
-                    <span id="copyIcon">📑</span> 
-                    <span id="copyText">Copiar</span>
-                </button>
-            </div>
-            
-            <!-- Mensagem de erro -->
-            <p id="errorMsg" class="hidden text-red-400 text-sm text-center mt-4 font-medium"></p>
-        </div>
-    </main>
+    <div class="field">
+      <label for="password">Senha</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="Digite sua senha" autocomplete="off" spellcheck="false">
+        <button class="eye" id="eyeBtn" type="button" title="Mostrar/Ocultar">👁️</button>
+      </div>
+    </div>
 
-    <!-- Rodapé de Apoio ao Criador -->
-    <footer class="w-full text-center py-6 border-t border-gray-800 bg-gray-900/50 mt-auto">
-        <div class="max-w-3xl mx-auto px-4 flex flex-col items-center justify-center gap-2">
-            <p class="text-gray-400 text-sm font-medium">Apoio ao Criador ☕</p>
-            <div class="flex flex-col sm:flex-row items-center gap-2 text-xs sm:text-sm bg-black/40 px-4 py-2 rounded-full border border-gray-800">
-                <span class="text-[#f7931a] font-bold">Bitcoin:</span>
-                <span class="font-mono text-gray-300 break-all select-all">bc1qjne0x7vsyn4hx5mym5rm26k38ydjwx256scrn5</span>
-            </div>
-        </div>
-    </footer>
+    <button class="btn-neon" id="btnGenerate" type="button">♻️ Gerar</button>
 
-    <!-- Scripts -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const generateBtn = document.getElementById('generateBtn');
-            const usernameInput = document.getElementById('username');
-            const passwordInput = document.getElementById('password');
-            const resultContainer = document.getElementById('resultContainer');
-            const generatedLinkEl = document.getElementById('generatedLink');
-            const copyBtn = document.getElementById('copyBtn');
-            const copyText = document.getElementById('copyText');
-            const copyIcon = document.getElementById('copyIcon');
-            const errorMsg = document.getElementById('errorMsg');
+    <div class="result" id="result">
+      <label>🔗 Link gerado</label>
+      <div class="link-box">
+        <a class="link-text" id="linkText" target="_blank" rel="noopener"></a>
+        <button class="btn-copy" id="btnCopy" type="button">Copiar 📑</button>
+      </div>
+    </div>
 
-            let currentLink = '';
+    <hr class="divider">
 
-            // Função para gerar o link
-            generateBtn.addEventListener('click', () => {
-                const username = usernameInput.value.trim();
-                const password = passwordInput.value.trim();
+    <p class="support-title">Apoiar Criador (Bitcoin):</p>
+    <button class="btc" id="btcBtn" type="button" title="Clique para copiar">bc1qjne0x7vsyn4hx5mym5rm26k38ydjwx256scrn5</button>
 
-                // Resetar estados
-                errorMsg.classList.add('hidden');
-                
-                if (!username || !password) {
-                    errorMsg.textContent = '⚠️ Por favor, preencha Usuário e Senha.';
-                    errorMsg.classList.remove('hidden');
-                    return;
-                }
+  </main>
+</div>
 
-                // Gerar a URL baseada no template
-                // URL Template: http://bestwayap.click/get.php?username=*******&password=*******&type=m3u_plus&output=ts
-                currentLink = `http://bestwayap.click/get.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&type=m3u_plus&output=ts`;
+<!-- Modal: Adicionar servidor -->
+<div class="modal" id="modalAdd">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🔗 Adicionar Servidor</h2>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="row">
+      <input type="text" id="addInput" placeholder="https://exemplo.com" spellcheck="false">
+      <button class="btn-small" id="btnConfirmAdd">Add</button>
+    </div>
+    <p style="color:var(--muted);font-size:.75rem;margin-top:10px">Ex: https://weavenet.link</p>
+  </div>
+</div>
 
-                // Exibir resultado
-                generatedLinkEl.textContent = currentLink;
-                resultContainer.classList.remove('hidden');
-                resultContainer.classList.add('fade-in');
+<!-- Modal: Servidores salvos -->
+<div class="modal" id="modalSaved">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>💾 Servidores Salvos</h2>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="server-list" id="serverList"></div>
+    <button class="ghost" id="btnOpenAdd" style="width:100%;justify-content:center;margin-top:14px;padding:10px">🔗 Adicionar novo servidor</button>
+  </div>
+</div>
 
-                // Resetar botão de copiar
-                copyText.textContent = 'Copiar';
-                copyIcon.textContent = '📑';
-                copyBtn.classList.remove('bg-green-600', 'hover:bg-green-500', 'border-green-500');
-                copyBtn.classList.add('bg-gray-700', 'hover:bg-gray-600', 'border-gray-600');
-            });
+<div id="toast"></div>
 
-            // Função para copiar o link
-            copyBtn.addEventListener('click', () => {
-                if (!currentLink) return;
+<script>
+(() => {
+  const BTC = 'bc1qjne0x7vsyn4hx5mym5rm26k38ydjwx256scrn5';
+  const DEFAULT_SERVER = 'https://weavenet.link';
+  const LS_SERVERS = 'comm3u_servers';
+  const LS_CURRENT = 'comm3u_current';
+  const $ = id => document.getElementById(id);
 
-                // Cria um elemento input temporário para executar a cópia, garantindo compatibilidade global
-                const tempInput = document.createElement('input');
-                tempInput.value = currentLink;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                
-                try {
-                    document.execCommand('copy');
-                    
-                    // Feedback visual de sucesso
-                    copyText.textContent = 'Copiado!';
-                    copyIcon.textContent = '✅';
-                    
-                    // Altera a cor do botão para verde temporariamente
-                    copyBtn.classList.remove('bg-gray-700', 'hover:bg-gray-600', 'border-gray-600');
-                    copyBtn.classList.add('bg-green-600', 'hover:bg-green-500', 'border-green-500');
-                    
-                    setTimeout(() => {
-                        copyText.textContent = 'Copiar';
-                        copyIcon.textContent = '📑';
-                        copyBtn.classList.remove('bg-green-600', 'hover:bg-green-500', 'border-green-500');
-                        copyBtn.classList.add('bg-gray-700', 'hover:bg-gray-600', 'border-gray-600');
-                    }, 2000);
-                } catch (err) {
-                    alert('Erro ao copiar. Por favor, selecione e copie manualmente.');
-                }
-                
-                document.body.removeChild(tempInput);
-            });
+  const el = {
+    username:$('username'), password:$('password'), eye:$('eyeBtn'),
+    generate:$('btnGenerate'), result:$('result'), linkText:$('linkText'),
+    copy:$('btnCopy'), btc:$('btcBtn'), currentServer:$('currentServer'),
+    btnAdd:$('btnAdd'), btnSaved:$('btnSaved'), btnChange:$('btnChange'),
+    modalAdd:$('modalAdd'), modalSaved:$('modalSaved'),
+    addInput:$('addInput'), confirmAdd:$('btnConfirmAdd'),
+    openAdd:$('btnOpenAdd'), serverList:$('serverList'), toast:$('toast')
+  };
 
-            // Permitir pressionar "Enter" nos inputs para gerar o link
-            [usernameInput, passwordInput].forEach(input => {
-                input.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        generateBtn.click();
-                    }
-                });
-            });
-        });
-    </script>
+  /* ---------- Armazenamento ---------- */
+  let servers, current;
+  try {
+    servers = JSON.parse(localStorage.getItem(LS_SERVERS));
+    current = localStorage.getItem(LS_CURRENT);
+  } catch(e){ servers = null; }
+  if (!Array.isArray(servers) || !servers.length) servers = [DEFAULT_SERVER];
+  if (!current || !servers.includes(current)) current = servers[0];
+
+  const persist = () => {
+    localStorage.setItem(LS_SERVERS, JSON.stringify(servers));
+    localStorage.setItem(LS_CURRENT, current);
+  };
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  const toast = (msg, type='') => {
+    el.toast.textContent = msg;
+    el.toast.className = 'show ' + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.className = '', 2200);
+  };
+
+  /* ---------- Copiar ---------- */
+  const copyText = async (text, msg) => {
+    try { await navigator.clipboard.writeText(text); }
+    catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(_){}
+      ta.remove();
+    }
+    toast(msg, 'ok');
+  };
+
+  /* ---------- Gerar link ---------- */
+  const markError = i => { i.classList.add('error'); setTimeout(()=>i.classList.remove('error'), 600); };
+
+  const generate = () => {
+    const user = el.username.value.trim();
+    const pass = el.password.value.trim();
+    if (!user && !pass){ toast('Preencha usuário e senha','err'); markError(el.username); markError(el.password); return; }
+    if (!user){ toast('Digite o usuário','err'); markError(el.username); el.username.focus(); return; }
+    if (!pass){ toast('Digite a senha','err'); markError(el.password); el.password.focus(); return; }
+
+    const link = `${current}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+    el.linkText.textContent = link;
+    el.linkText.href = link;
+    el.result.classList.add('show');
+    toast('✅ Link gerado com sucesso!','ok');
+  };
+
+  el.generate.addEventListener('click', generate);
+  [el.username, el.password].forEach(i => i.addEventListener('keydown', e => { if(e.key==='Enter') generate(); }));
+
+  el.copy.addEventListener('click', () => {
+    if (el.linkText.textContent) copyText(el.linkText.textContent, '📑 Link copiado!');
+  });
+
+  /* ---------- Olho (mostrar senha) ---------- */
+  el.eye.addEventListener('click', () => {
+    const hide = el.password.type === 'password';
+    el.password.type = hide ? 'text' : 'password';
+    el.eye.textContent = hide ? '🙈' : '👁️';
+  });
+
+  /* ---------- Bitcoin ---------- */
+  el.btc.addEventListener('click', () => copyText(BTC, '₿ Endereço Bitcoin copiado!'));
+
+  /* ---------- Modais ---------- */
+  const closeModals = () => { el.modalAdd.classList.remove('open'); el.modalSaved.classList.remove('open'); };
+  const openSaved  = () => { renderSaved(); el.modalSaved.classList.add('open'); };
+  const openAdd    = () => { el.modalAdd.classList.add('open'); setTimeout(()=>el.addInput.focus(), 60); };
+
+  el.btnAdd.addEventListener('click', openAdd);
+  el.btnSaved.addEventListener('click', openSaved);
+  el.btnChange.addEventListener('click', openSaved);
+  el.openAdd.addEventListener('click', () => { closeModals(); openAdd(); });
+
+  document.querySelectorAll('.modal').forEach(m =>
+    m.addEventListener('click', e => { if(e.target === m) closeModals(); }));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModals(); });
+
+  /* ---------- Lista de salvos ---------- */
+  function renderSaved(){
+    el.serverList.innerHTML = '';
+    servers.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'server-item' + (s === current ? ' active' : '');
+
+      const dot = document.createElement('span'); dot.className = 'dot';
+      const url = document.createElement('span'); url.className = 's-url'; url.textContent = s;
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕'; del.title = 'Remover';
+      item.append(dot, url, del);
+
+      item.addEventListener('click', () => {
+        current = s; persist();
+        el.currentServer.textContent = current;
+        renderSaved();
+        toast('🖥️ Servidor selecionado!','ok');
+        setTimeout(closeModals, 450);
+      });
+
+      del.addEventListener('click', e => {
+        e.stopPropagation();
+        servers = servers.filter(x => x !== s);
+        if (!servers.length) servers = [DEFAULT_SERVER];
+        if (!servers.includes(current)) current = servers[0];
+        persist();
+        el.currentServer.textContent = current;
+        renderSaved();
+        toast('🗑️ Servidor removido','ok');
+      });
+
+      el.serverList.appendChild(item);
+    });
+  }
+
+  /* ---------- Adicionar servidor ---------- */
+  const normalize = u => {
+    u = u.trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u.replace(/\/+$/, '');
+  };
+
+  const addServer = () => {
+    const u = normalize(el.addInput.value);
+    if (!u || !/^https?:\/\/.+\..+/i.test(u)){ toast('⚠️ Digite um link válido','err'); return; }
+    if (servers.includes(u)){ toast('Este servidor já está salvo','err'); return; }
+    servers.push(u);
+    current = u; persist();
+    el.currentServer.textContent = current;
+    el.addInput.value = '';
+    closeModals();
+    renderSaved();
+    toast('✅ Servidor adicionado!','ok');
+  };
+
+  el.confirmAdd.addEventListener('click', addServer);
+  el.addInput.addEventListener('keydown', e => { if(e.key==='Enter') addServer(); });
+
+  /* ---------- Init ---------- */
+  el.currentServer.textContent = current;
+  persist();
+})();
+</script>
 </body>
 </html>
